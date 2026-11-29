@@ -185,6 +185,9 @@ def states_ke_dataframe(payload: dict[str, Any]) -> pd.DataFrame:
         df[kol] = pd.to_numeric(df[kol], errors="coerce")
     df["di_darat"] = df["di_darat"].fillna(False).astype(bool)
 
+    # Tanpa alamat ICAO pesawat tidak bisa dikenali, dan "" akan dihitung sebagai satu pesawat unik;
+    # sama seperti adsb.ac_ke_dataframe, baris seperti itu dibuang.
+    df = df[df["icao24"] != ""]
     df = df.dropna(subset=["lat", "lon"]).reset_index(drop=True)
     return df
 
