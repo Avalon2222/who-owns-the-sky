@@ -213,3 +213,16 @@ def test_ac_ke_dataframe_koordinat_rusak_dibuang():
     df = adsb.ac_ke_dataframe(daftar, 1_000)
     assert df["icao24"].tolist() == ["8a0003"]
     assert df.loc[0, "lat"] == -6.4
+
+
+def test_ac_ke_dataframe_angka_bool_atau_inf_dianggap_kosong():
+    daftar = [{"hex": "8a0001", "lat": -6.2, "lon": 106.8, "alt_baro": True, "gs": float("inf"), "baro_rate": False,
+               "geom_rate": -640, "track": True, "alt_geom": float("nan")},
+              {"hex": "8a0002", "lat": -6.3, "lon": 106.9, "alt_baro": 36000, "gs": 450, "baro_rate": 0, "track": 90.0}]
+    df = adsb.ac_ke_dataframe(daftar, 1_000).set_index("icao24")
+    a = df.loc["8a0001"]
+    assert pd.isna(a["alt_baro_m"]) and pd.isna(a["kecepatan_ms"]) and pd.isna(a["arah"]) and pd.isna(a["alt_geo_m"])
+    assert a["laju_vertikal"] == pytest.approx(-640 * adsb.KAKI_PER_MENIT_KE_MS)
+    b = df.loc["8a0002"]
+    assert b["alt_baro_m"] == pytest.approx(36000 * adsb.KAKI_KE_METER)
+    assert b["laju_vertikal"] == 0.0 and b["arah"] == 90.0

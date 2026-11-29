@@ -267,13 +267,15 @@ def ac_ke_dataframe(daftar: list[dict[str, Any]], waktu_snapshot: int,
             continue
         alt_baro = ac.get("alt_baro")
         di_darat = alt_baro == "ground"
-        alt_baro_m = None if di_darat or not isinstance(alt_baro, (int, float)) else alt_baro * KAKI_KE_METER
+        # true/false atau inf di kolom angka adalah data rusak, bukan ketinggian 1 kaki;
+        # pakai _angka_wajar seperti pada umur, bukan isinstance (bool itu turunan int).
+        alt_baro_m = alt_baro * KAKI_KE_METER if not di_darat and _angka_wajar(alt_baro) else None
         alt_geom = ac.get("alt_geom")
-        alt_geo_m = alt_geom * KAKI_KE_METER if isinstance(alt_geom, (int, float)) else None
+        alt_geo_m = alt_geom * KAKI_KE_METER if _angka_wajar(alt_geom) else None
         gs = ac.get("gs")
         # baro_rate bisa ada tapi bernilai null; saat itu pakai geom_rate.
         rate = ac.get("baro_rate")
-        if not isinstance(rate, (int, float)):
+        if not _angka_wajar(rate):
             rate = ac.get("geom_rate")
         # Umur yang bukan angka (null, teks aneh) disamakan dengan ambil_semua: float() langsung akan gagal.
         seen = ac.get("seen")
@@ -294,9 +296,9 @@ def ac_ke_dataframe(daftar: list[dict[str, Any]], waktu_snapshot: int,
             "lat": lat,
             "alt_baro_m": alt_baro_m,
             "di_darat": bool(di_darat),
-            "kecepatan_ms": gs * KNOT_KE_MS if isinstance(gs, (int, float)) else None,
-            "arah": ac.get("track"),
-            "laju_vertikal": rate * KAKI_PER_MENIT_KE_MS if isinstance(rate, (int, float)) else None,
+            "kecepatan_ms": gs * KNOT_KE_MS if _angka_wajar(gs) else None,
+            "arah": ac.get("track") if _angka_wajar(ac.get("track")) else None,
+            "laju_vertikal": rate * KAKI_PER_MENIT_KE_MS if _angka_wajar(rate) else None,
             "alt_geo_m": alt_geo_m,
             "squawk": ac.get("squawk"),
             "spi": bool(ac.get("spi")),
