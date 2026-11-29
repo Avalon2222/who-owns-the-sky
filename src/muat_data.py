@@ -50,6 +50,11 @@ def muat_sampel(path: Path = FILE_SAMPEL) -> pd.DataFrame:
     for kol in ("waktu_snapshot", "lat", "lon"):
         df[kol] = pd.to_numeric(df[kol], errors="coerce")
     df = df.dropna(subset=["waktu_snapshot", "lat", "lon"])
+    # Kolom angka lain (ketinggian, kecepatan, laju vertikal) berupa teks rusak membuat perkaya()
+    # gagal saat mengalikan ke kaki/km per jam; samakan dengan data live: jadikan angka, yang rusak kosong.
+    for kol in ("alt_baro_m", "kecepatan_ms", "arah", "laju_vertikal", "alt_geo_m"):
+        if kol in df.columns:
+            df[kol] = pd.to_numeric(df[kol], errors="coerce")
     df["waktu_snapshot"] = df["waktu_snapshot"].astype("int64")
     df["waktu"] = pd.to_datetime(df["waktu_snapshot"], unit="s", utc=True)
     return df.reset_index(drop=True)

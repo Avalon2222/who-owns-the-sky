@@ -513,3 +513,24 @@ def test_muat_sampel_waktu_snapshot_rusak_dibuang(tmp_path):
     assert df["icao24"].tolist() == ["7c1234"]
     assert df["waktu_snapshot"].dtype.kind == "i"
     assert df["waktu"].iloc[0] == pd.Timestamp(1, unit="s", tz="UTC")
+
+
+def test_muat_sampel_kolom_angka_teks_rusak_jadi_kosong(tmp_path):
+    path = tmp_path / "snap.csv"
+    pd.DataFrame({
+        "icao24": ["7c1234", "8a0001"],
+        "callsign": ["QFA1", "GIA2"],
+        "negara_asal": ["Australia", "Indonesia"],
+        "lat": [-6.0, -7.0],
+        "lon": [106.0, 110.0],
+        "waktu_snapshot": [1, 1],
+        "di_darat": [False, False],
+        "alt_baro_m": ["x", 11000.0],
+        "kecepatan_ms": [250.0, "?"],
+        "laju_vertikal": [0.0, 0.0],
+    }).to_csv(path, index=False)
+    df = muat_data.muat_sampel(path)
+    assert df["alt_baro_m"].dtype.kind == "f" and pd.isna(df.loc[0, "alt_baro_m"])
+    hasil = analisis.perkaya(df)
+    assert hasil["fase"].tolist() == ["Tidak diketahui", "Jelajah"]
+    assert hasil.loc[1, "alt_kaki"] == round(11000.0 * analisis.KAKI_PER_METER)
