@@ -32,7 +32,9 @@ def muat_bandara(path: Path = FILE_BANDARA) -> pd.DataFrame:
     df = df.dropna(subset=["lat", "lon"])
     df = df[df["lat"].between(-12, 7) & df["lon"].between(94, 142)]
     # Kode " cgk" dan "CGK" adalah bandara yang sama; baris ganda membuat bandara tersibuk tampil dua kali.
-    df = df.assign(kode=df["kode"].astype(str).str.strip().str.upper())
+    # Kode kosong (NaN) jangan jadi bandara bernama "NAN": tanpa kode, label lokasi tidak bisa dibentuk.
+    kode = df["kode"].where(df["kode"].notna(), "").astype(str).str.strip().str.upper()
+    df = df.assign(kode=kode)[kode != ""]
     return df.drop_duplicates("kode", keep="first").reset_index(drop=True)
 
 
