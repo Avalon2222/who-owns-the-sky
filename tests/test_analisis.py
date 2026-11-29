@@ -534,3 +534,18 @@ def test_muat_sampel_kolom_angka_teks_rusak_jadi_kosong(tmp_path):
     hasil = analisis.perkaya(df)
     assert hasil["fase"].tolist() == ["Tidak diketahui", "Jelajah"]
     assert hasil.loc[1, "alt_kaki"] == round(11000.0 * analisis.KAKI_PER_METER)
+
+
+def test_muat_bandara_kode_kosong_dibuang(tmp_path):
+    path = tmp_path / "bandara.csv"
+    pd.DataFrame({
+        "kode": ["CGK", None, "  ", "DPS"],
+        "nama": ["Soekarno-Hatta", "Tanpa kode", "Spasi", "Ngurah Rai"],
+        "kota": ["Tangerang", "?", "?", "Denpasar"],
+        "negara": ["Indonesia"] * 4,
+        "lat": [-6.1256, -6.2, -6.3, -8.7482],
+        "lon": [106.6559, 106.7, 106.8, 115.1672],
+    }).to_csv(path, index=False)
+    df = muat_data.muat_bandara(path)
+    assert df["kode"].tolist() == ["CGK", "DPS"]
+    assert "NAN" not in df["kode"].tolist()
