@@ -360,6 +360,15 @@ if halaman == HALAMAN[2]:
         fig_alt.update_traces(hovertemplate="%{x} kaki<br>%{y} pesawat<extra></extra>")
         g4.plotly_chart(fig_alt, width="stretch")
 
+        rekor = analisis.rekor_terkini(terkini_f)
+        r1, r2 = st.columns(2)
+        if rekor["tertinggi"] is not None:
+            t = rekor["tertinggi"]
+            r1.metric("Terbang paling tinggi", f"{t['alt_kaki']:,.0f} kaki", f"{t['callsign'] or t['icao24']} · {t['maskapai']}", delta_color="off")
+        if rekor["tercepat"] is not None:
+            c = rekor["tercepat"]
+            r2.metric("Paling cepat", f"{c['kecepatan_kmh']:,.0f} km/jam", f"{c['callsign'] or c['icao24']} · {c['maskapai']}", delta_color="off")
+
         st.subheader("Bandara tersibuk (perkiraan dari pesawat rendah di sekitarnya)")
         sibuk = analisis.bandara_tersibuk(jejak_f, bandara).head(12)
         if sibuk.empty:

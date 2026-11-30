@@ -337,3 +337,23 @@ def cari_pesawat(df: pd.DataFrame, teks: str) -> pd.DataFrame:
     for k in kata:
         topeng |= gabung.str.contains(k, regex=False)
     return df[topeng].copy()
+
+
+def rekor_terkini(df: pd.DataFrame) -> dict:
+    """Pesawat tertinggi dan tercepat di snapshot: {"tertinggi": baris | None, "tercepat": baris | None}.
+
+    Pesawat di darat dan nilai kosong/inf tidak ikut; seri dimenangkan callsign yang lebih dulu menurut abjad.
+    """
+    hasil = {"tertinggi": None, "tercepat": None}
+    if df.empty:
+        return hasil
+    udara = df[~df["di_darat"].fillna(False).astype(bool)] if "di_darat" in df.columns else df
+    if "callsign" in udara.columns:
+        udara = udara.sort_values("callsign", kind="mergesort", na_position="last")
+    for kunci, kolom in (("tertinggi", "alt_kaki"), ("tercepat", "kecepatan_kmh")):
+        if kolom not in udara.columns:
+            continue
+        nilai = pd.to_numeric(udara[kolom], errors="coerce").replace([np.inf, -np.inf], np.nan)
+        if nilai.notna().any():
+            hasil[kunci] = udara.loc[nilai.idxmax()]
+    return hasil
