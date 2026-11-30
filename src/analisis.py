@@ -319,3 +319,21 @@ def _kode_squawk(v) -> str | None:
     if teks.endswith(".0"):
         teks = teks[:-2]
     return teks.zfill(4) if teks.isdigit() else None
+
+
+def cari_pesawat(df: pd.DataFrame, teks: str) -> pd.DataFrame:
+    """Saring pesawat menurut potongan callsign, icao24, maskapai, atau registrasi (tidak peka huruf besar-kecil).
+
+    Beberapa kata dipisah spasi dicocokkan sebagai "atau": "GIA LNI" menampilkan Garuda dan Lion sekaligus.
+    """
+    kata = str(teks or "").lower().split()
+    if not kata:
+        return df.copy()
+    kolom = [k for k in ("callsign", "icao24", "maskapai", "registrasi") if k in df.columns]
+    if not kolom:
+        return df.iloc[0:0].copy()
+    gabung = df[kolom].fillna("").astype(str).agg(" ".join, axis=1).str.lower()
+    topeng = pd.Series(False, index=df.index)
+    for k in kata:
+        topeng |= gabung.str.contains(k, regex=False)
+    return df[topeng].copy()
