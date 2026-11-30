@@ -575,3 +575,16 @@ def test_cari_pesawat_callsign_atau_maskapai(df):
     assert set(analisis.cari_pesawat(df, "8a063a")["callsign"]) == {"BTK7797"}
     assert len(analisis.cari_pesawat(df, "  ")) == len(df)
     assert analisis.cari_pesawat(df, "zzz").empty
+
+
+def test_rekor_terkini_mengabaikan_darat_dan_inf():
+    df = pd.DataFrame({
+        "callsign": ["BBB", "AAA", "CCC", "DDD"],
+        "di_darat": [False, False, True, False],
+        "alt_kaki": [36000.0, 36000.0, 50000.0, float("inf")],
+        "kecepatan_kmh": [800.0, 950.0, 2000.0, None],
+    })
+    rekor = analisis.rekor_terkini(df)
+    assert rekor["tertinggi"]["callsign"] == "AAA"
+    assert rekor["tercepat"]["callsign"] == "AAA"
+    assert analisis.rekor_terkini(df.iloc[0:0]) == {"tertinggi": None, "tercepat": None}
