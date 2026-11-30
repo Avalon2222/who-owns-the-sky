@@ -393,9 +393,13 @@ if halaman == HALAMAN[2]:
 # ------------------------------------------------------------------ tab data
 if halaman == HALAMAN[3]:
     st.subheader("Latest snapshot")
+    teks_cari = st.text_input("🔎 Cari callsign, icao24, atau maskapai", placeholder="mis. GIA, LNI BTK, 8a01af")
+    tabel_cari = analisis.cari_pesawat(terkini_f, teks_cari)
+    if teks_cari.strip():
+        st.caption(f"{len(tabel_cari)} dari {len(terkini_f)} pesawat cocok.")
     kolom_tampil = ["callsign", "maskapai", "negara_asal", "negara_maskapai", "fase", "alt_kaki", "kecepatan_kmh",
                     "arah", "laju_vertikal", "lat", "lon", "bandara_terdekat", "jarak_bandara_km", "icao24", "squawk", "waktu"]
-    st.dataframe(terkini_f[kolom_tampil].sort_values("callsign"), width="stretch", hide_index=True, height=420)
+    st.dataframe(tabel_cari[kolom_tampil].sort_values("callsign"), width="stretch", hide_index=True, height=420)
     d1, d2 = st.columns(2)
     d1.download_button("⬇️ Download snapshot terkini (CSV)", terkini_f.to_csv(index=False).encode("utf-8"),
                        "snapshot_terkini.csv", "text/csv", width="stretch")

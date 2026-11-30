@@ -567,3 +567,11 @@ def test_pesawat_darurat_mengenali_kode_dan_format_angka():
 def test_pesawat_darurat_tanpa_kolom_squawk():
     assert analisis.pesawat_darurat(pd.DataFrame({"icao24": ["a1"]})).empty
     assert analisis.pesawat_darurat(pd.DataFrame()).empty
+
+
+def test_cari_pesawat_callsign_atau_maskapai(df):
+    assert set(analisis.cari_pesawat(df, "lni")["callsign"]) == {"LNI890"}
+    assert set(analisis.cari_pesawat(df, "LNI tgw")["callsign"]) == {"LNI890", "TGW560", "TGW116"}
+    assert set(analisis.cari_pesawat(df, "8a063a")["callsign"]) == {"BTK7797"}
+    assert len(analisis.cari_pesawat(df, "  ")) == len(df)
+    assert analisis.cari_pesawat(df, "zzz").empty
