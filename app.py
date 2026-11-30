@@ -114,9 +114,9 @@ with st.sidebar:
              "Sampel offline adalah rekaman beberapa snapshot yang disertakan dalam repositori.",
     )
     kol_a, kol_b = st.columns(2)
-    if kol_a.button("🔄 Refresh", use_container_width=True, help="Ambil snapshot baru (cache 30 detik)."):
+    if kol_a.button("🔄 Refresh", width="stretch", help="Ambil snapshot baru (cache 30 detik)."):
         live_df.clear()
-    if kol_b.button("🧹 Clear trail", use_container_width=True, help="Kosongkan jejak yang terkumpul di mode live."):
+    if kol_b.button("🧹 Clear trail", width="stretch", help="Kosongkan jejak yang terkumpul di mode live."):
         st.session_state.pop("jejak_live", None)
 
     bandara = bandara_df()
@@ -290,7 +290,7 @@ if halaman == HALAMAN[1]:
             tampil = teratas.rename(columns={"label": "Lokasi", "pesawat": "Pesawat unik", "titik": "Posisi terekam",
                                              "lat_tengah": "Lat", "lon_tengah": "Lon"})
             st.dataframe(tampil[["Lokasi", "Pesawat unik", "Posisi terekam", "Lat", "Lon"]],
-                         use_container_width=True, hide_index=True)
+                         width="stretch", hide_index=True)
     with c2:
         st.subheader("Longest trails")
         pj = analisis.panjang_jejak_km(jejak_f).head(10)
@@ -298,7 +298,7 @@ if halaman == HALAMAN[1]:
             st.write("Perlu minimal 2 snapshot.")
         else:
             st.dataframe(pj.rename(columns={"callsign": "Callsign", "maskapai": "Maskapai", "segmen": "Segmen", "km": "Jarak (km)"})
-                         [["Callsign", "Maskapai", "Segmen", "Jarak (km)"]], use_container_width=True, hide_index=True)
+                         [["Callsign", "Maskapai", "Segmen", "Jarak (km)"]], width="stretch", hide_index=True)
 
     if mode_belajar:
         with st.expander("🎓 Mengapa heatmap bisa menunjukkan 'rute' padahal datanya hanya titik?"):
@@ -331,7 +331,7 @@ if halaman == HALAMAN[2]:
         per_negara = analisis.hitung_unik(terkini_f, "negara_asal", 12)
         g1.plotly_chart(
             grafik_batang(per_negara, "pesawat", "negara_asal", "Negara registrasi (snapshot terkini)", sorot="Indonesia", hover="persen"),
-            use_container_width=True,
+            width="stretch",
         )
         per_maskapai = analisis.hitung_unik(
             terkini_f[~terkini_f["maskapai"].isin([mk.TIDAK_DIKENAL, mk.PENERBANGAN_UMUM])], "maskapai", 12
@@ -339,12 +339,12 @@ if halaman == HALAMAN[2]:
         indo_maskapai = {nama for nama, negara in mk.MASKAPAI.values() if negara == "Indonesia"}
         fig_m = grafik_batang(per_maskapai, "pesawat", "maskapai", "Maskapai dari callsign (snapshot terkini)", hover="persen")
         fig_m.update_traces(marker_color=[EMAS if m_ in indo_maskapai else ABU for m_ in per_maskapai["maskapai"]])
-        g2.plotly_chart(fig_m, use_container_width=True)
+        g2.plotly_chart(fig_m, width="stretch")
         st.caption("Emas = Indonesia. Pesawat tanpa callsign maskapai (penerbangan umum, militer, kosong) tidak masuk grafik maskapai.")
 
         g3, g4 = st.columns(2)
         per_fase = analisis.hitung_unik(terkini_f, "fase")
-        g3.plotly_chart(grafik_batang(per_fase, "pesawat", "fase", "Fase penerbangan", hover="persen"), use_container_width=True)
+        g3.plotly_chart(grafik_batang(per_fase, "pesawat", "fase", "Fase penerbangan", hover="persen"), width="stretch")
 
         alt = terkini_f["alt_kaki"].dropna()
         fig_alt = px.histogram(alt, nbins=18, template=TEMPLATE, title="Sebaran ketinggian (kaki)",
@@ -353,7 +353,7 @@ if halaman == HALAMAN[2]:
                               margin=dict(l=10, r=10, t=50, b=10), paper_bgcolor="rgba(0,0,0,0)",
                               plot_bgcolor="rgba(0,0,0,0)", height=360)
         fig_alt.update_traces(hovertemplate="%{x} kaki<br>%{y} pesawat<extra></extra>")
-        g4.plotly_chart(fig_alt, use_container_width=True)
+        g4.plotly_chart(fig_alt, width="stretch")
 
         st.subheader("Bandara tersibuk (perkiraan dari pesawat rendah di sekitarnya)")
         sibuk = analisis.bandara_tersibuk(jejak_f, bandara).head(12)
@@ -364,7 +364,7 @@ if halaman == HALAMAN[2]:
             st.plotly_chart(
                 grafik_batang(sibuk, "pesawat", "label", "Pesawat unik < 3.500 m dalam 60 km, sepanjang rekaman",
                               sorot=None),
-                use_container_width=True,
+                width="stretch",
             )
             st.caption("Bandara di luar daftar `data/bandara.csv` tidak dihitung. Changi dan Hang Nadim hanya "
                        "terpaut 30 km, sehingga setiap posisi dihitung untuk bandara terdekatnya saja.")
@@ -390,15 +390,15 @@ if halaman == HALAMAN[3]:
     st.subheader("Latest snapshot")
     kolom_tampil = ["callsign", "maskapai", "negara_asal", "negara_maskapai", "fase", "alt_kaki", "kecepatan_kmh",
                     "arah", "laju_vertikal", "lat", "lon", "bandara_terdekat", "jarak_bandara_km", "icao24", "squawk", "waktu"]
-    st.dataframe(terkini_f[kolom_tampil].sort_values("callsign"), use_container_width=True, hide_index=True, height=420)
+    st.dataframe(terkini_f[kolom_tampil].sort_values("callsign"), width="stretch", hide_index=True, height=420)
     d1, d2 = st.columns(2)
     d1.download_button("⬇️ Download snapshot terkini (CSV)", terkini_f.to_csv(index=False).encode("utf-8"),
-                       "snapshot_terkini.csv", "text/csv", use_container_width=True)
+                       "snapshot_terkini.csv", "text/csv", width="stretch")
     d2.download_button("⬇️ Download seluruh jejak (CSV)", jejak_f.to_csv(index=False).encode("utf-8"),
-                       "jejak.csv", "text/csv", use_container_width=True)
+                       "jejak.csv", "text/csv", width="stretch")
 
     st.subheader("Reference airports")
-    st.dataframe(bandara, use_container_width=True, hide_index=True, height=260)
+    st.dataframe(bandara, width="stretch", hide_index=True, height=260)
 
     st.subheader("Sources & limitations")
     st.markdown(
