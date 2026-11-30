@@ -187,6 +187,11 @@ else:
         f"{fmt_wib(info['mulai'])} sampai {fmt_wib(info['selesai'])}."
     )
 
+darurat = analisis.pesawat_darurat(terkini)
+for _, d in darurat.iterrows():
+    st.error(f"🚨 Squawk {d['squawk']} ({d['arti']}): {d.get('callsign') or d['icao24']} "
+             f"di {d['lat']:.2f}, {d['lon']:.2f}. Kode bisa juga salah ketik pilot; cek sumber resmi.")
+
 ringkas = analisis.ringkasan_kepemilikan(terkini_f)
 k1, k2, k3, k4, k5 = st.columns([1, 1.1, 1, 1.5, 1.9])
 k1.metric("Pesawat terdeteksi", ringkas["total"])

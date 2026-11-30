@@ -291,3 +291,31 @@ def panjang_jejak_km(jejak: pd.DataFrame) -> pd.DataFrame:
         .sort_values(["km", "icao24"], ascending=[False, True], kind="mergesort")
         .reset_index(drop=True)
     )
+
+
+# Kode squawk darurat internasional (ICAO): dipancarkan pilot lewat transponder.
+SQUAWK_DARURAT = {"7500": "Pembajakan", "7600": "Gangguan radio", "7700": "Keadaan darurat"}
+
+
+def pesawat_darurat(df: pd.DataFrame) -> pd.DataFrame:
+    """Pesawat unik yang sedang memancarkan squawk darurat (7500/7600/7700), dengan kolom ``arti``.
+
+    Squawk dibaca sebagai teks 4 digit; angka dari CSV (7700.0) dan spasi di ujung tetap dikenali.
+    """
+    if df.empty or "squawk" not in df.columns:
+        return df.iloc[0:0].assign(arti=pd.Series(dtype="object"))
+    kode = df["squawk"].map(_kode_squawk)
+    hasil = df.assign(squawk=kode, arti=kode.map(SQUAWK_DARURAT))
+    hasil = hasil[hasil["arti"].notna()]
+    if "waktu" in hasil.columns:
+        hasil = hasil.sort_values("waktu", kind="mergesort")
+    return hasil.drop_duplicates("icao24", keep="last").reset_index(drop=True)
+
+
+def _kode_squawk(v) -> str | None:
+    if v is None or (isinstance(v, float) and math.isnan(v)):
+        return None
+    teks = str(v).strip()
+    if teks.endswith(".0"):
+        teks = teks[:-2]
+    return teks.zfill(4) if teks.isdigit() else None

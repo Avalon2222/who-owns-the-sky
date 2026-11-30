@@ -549,3 +549,21 @@ def test_muat_bandara_kode_kosong_dibuang(tmp_path):
     df = muat_data.muat_bandara(path)
     assert df["kode"].tolist() == ["CGK", "DPS"]
     assert "NAN" not in df["kode"].tolist()
+
+
+def test_pesawat_darurat_mengenali_kode_dan_format_angka():
+    df = pd.DataFrame({
+        "icao24": ["a1", "a2", "a3", "a4", "a1"],
+        "callsign": ["GIA1", "LNI2", "BTK3", "QZ4", "GIA1"],
+        "squawk": ["7700", 7600.0, " 2415 ", None, "7700"],
+        "waktu": pd.to_datetime(["2026-01-01 00:00", "2026-01-01 00:00", "2026-01-01 00:00", "2026-01-01 00:00", "2026-01-01 00:01"]),
+    })
+    hasil = analisis.pesawat_darurat(df)
+    assert list(hasil["icao24"]) == ["a2", "a1"]
+    assert dict(zip(hasil["icao24"], hasil["arti"])) == {"a1": "Keadaan darurat", "a2": "Gangguan radio"}
+    assert hasil.loc[hasil["icao24"] == "a2", "squawk"].iloc[0] == "7600"
+
+
+def test_pesawat_darurat_tanpa_kolom_squawk():
+    assert analisis.pesawat_darurat(pd.DataFrame({"icao24": ["a1"]})).empty
+    assert analisis.pesawat_darurat(pd.DataFrame()).empty
