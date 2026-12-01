@@ -608,3 +608,20 @@ def test_sebaran_arah_delapan_mata_angin():
 def test_sebaran_arah_kosong():
     hasil = analisis.sebaran_arah(pd.DataFrame(columns=["icao24", "arah", "di_darat"]))
     assert list(hasil["arah"])[0] == "Utara" and hasil["pesawat"].sum() == 0
+
+
+def test_pesawat_dekat_bandara_urut_jarak(df, bandara):
+    # LNI890 dan BTK7797 berada di sekitar Halim/Jakarta-Bandung; TGW116 di darat Changi.
+    hasil = analisis.pesawat_dekat_bandara(df, bandara, "sin", radius_km=30)
+    assert list(hasil["icao24"]) == ["76b86c"]
+    assert hasil.loc[0, "jarak_km"] < 5
+    lebar = analisis.pesawat_dekat_bandara(df, bandara, "HLP", radius_km=150)
+    assert list(lebar["jarak_km"]) == sorted(lebar["jarak_km"])
+    assert {"8a01af", "8a063a"} <= set(lebar["icao24"])
+
+
+def test_pesawat_dekat_bandara_menolak_kode_dan_radius(df, bandara):
+    with pytest.raises(ValueError, match="tidak ada"):
+        analisis.pesawat_dekat_bandara(df, bandara, "XXX")
+    with pytest.raises(ValueError, match="positif"):
+        analisis.pesawat_dekat_bandara(df, bandara, "CGK", radius_km=0)

@@ -382,3 +382,24 @@ def sebaran_arah(df: pd.DataFrame) -> pd.DataFrame:
         "sudut": list(range(0, 360, 45)),
         "pesawat": [int(jumlah.get(i, 0)) for i in range(8)],
     }, columns=kolom)
+
+
+def pesawat_dekat_bandara(df: pd.DataFrame, bandara: pd.DataFrame, kode: str, radius_km: float = 50.0) -> pd.DataFrame:
+    """Pesawat dalam ``radius_km`` dari bandara ``kode`` (IATA, tidak peka huruf besar-kecil), terdekat dulu.
+
+    Menambah kolom ``jarak_km``; pesawat tanpa koordinat dilewati. Kode yang tidak ada di daftar dan radius
+    tidak positif ditolak dengan ValueError.
+    """
+    if not (radius_km > 0 and math.isfinite(radius_km)):
+        raise ValueError("radius_km harus angka positif.")
+    cocok = bandara[bandara["kode"].astype(str).str.upper() == str(kode).strip().upper()]
+    if cocok.empty:
+        raise ValueError(f"Bandara {kode!r} tidak ada di daftar.")
+    if df.empty:
+        return df.assign(jarak_km=pd.Series(dtype=float))
+    b = cocok.iloc[0]
+    jarak = haversine_vektor(pd.to_numeric(df["lat"], errors="coerce"), pd.to_numeric(df["lon"], errors="coerce"),
+                             float(b["lat"]), float(b["lon"]))
+    hasil = df.assign(jarak_km=jarak.round(1))
+    hasil = hasil[hasil["jarak_km"] <= radius_km]
+    return hasil.sort_values("jarak_km", kind="mergesort").reset_index(drop=True)
