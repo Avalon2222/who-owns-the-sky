@@ -403,3 +403,28 @@ def pesawat_dekat_bandara(df: pd.DataFrame, bandara: pd.DataFrame, kode: str, ra
     hasil = df.assign(jarak_km=jarak.round(1))
     hasil = hasil[hasil["jarak_km"] <= radius_km]
     return hasil.sort_values("jarak_km", kind="mergesort").reset_index(drop=True)
+
+
+def bandingkan_maskapai(df: pd.DataFrame, maskapai_a: str, maskapai_b: str) -> pd.DataFrame:
+    """Dua maskapai berdampingan: pesawat di udara/darat, ketinggian dan kecepatan median, negara registrasi utama.
+
+    Baris = metrik, kolom = nama maskapai; maskapai yang tidak ada di snapshot tetap muncul dengan 0 dan "-".
+    Hitungan memakai icao24 unik agar jejak berulang tidak menggandakan pesawat.
+    """
+    metrik = ["Pesawat", "Di udara", "Di darat", "Ketinggian median (kaki)", "Kecepatan median (km/jam)",
+              "Registrasi utama"]
+    kolom = {}
+    for nama in (maskapai_a, maskapai_b):
+        bagian = df[df["maskapai"] == nama].drop_duplicates("icao24", keep="last")
+        darat = bagian["di_darat"].fillna(False).astype(bool) if len(bagian) else pd.Series(dtype=bool)
+        alt = pd.to_numeric(bagian.loc[~darat, "alt_kaki"], errors="coerce").replace([np.inf, -np.inf], np.nan)
+        laju = pd.to_numeric(bagian.loc[~darat, "kecepatan_kmh"], errors="coerce").replace([np.inf, -np.inf], np.nan)
+        negara = bagian["negara_asal"].dropna().astype(str).str.strip()
+        negara = negara[negara != ""].value_counts()
+        kolom[nama] = [
+            len(bagian), int((~darat).sum()), int(darat.sum()),
+            f"{alt.median():,.0f}" if alt.notna().any() else "-",
+            f"{laju.median():,.0f}" if laju.notna().any() else "-",
+            str(negara.index[0]) if len(negara) else "-",
+        ]
+    return pd.DataFrame(kolom, index=metrik).astype(str).rename_axis("metrik").reset_index()

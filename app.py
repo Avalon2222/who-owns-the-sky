@@ -391,6 +391,14 @@ if halaman == HALAMAN[2]:
             st.caption("Bandara di luar daftar `data/bandara.csv` tidak dihitung. Changi dan Hang Nadim hanya "
                        "terpaut 30 km, sehingga setiap posisi dihitung untuk bandara terdekatnya saja.")
 
+        st.subheader("Bandingkan dua maskapai")
+        daftar_maskapai = list(per_maskapai["maskapai"]) or sorted(terkini_f["maskapai"].dropna().unique())
+        if daftar_maskapai:
+            m1, m2 = st.columns(2)
+            maskapai_a = m1.selectbox("Maskapai pertama", daftar_maskapai, index=0, key="banding_a")
+            maskapai_b = m2.selectbox("Maskapai kedua", daftar_maskapai, index=min(1, len(daftar_maskapai) - 1), key="banding_b")
+            st.dataframe(analisis.bandingkan_maskapai(terkini_f, maskapai_a, maskapai_b), width="stretch", hide_index=True)
+
         st.subheader("Siapa yang sedang di sekitar bandara?")
         d1, d2 = st.columns([3, 1])
         label_bandara = dict(zip(bandara["kode"], bandara["kota"] + " · " + bandara["nama"] + " (" + bandara["kode"] + ")"))

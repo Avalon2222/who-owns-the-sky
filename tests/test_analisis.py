@@ -625,3 +625,26 @@ def test_pesawat_dekat_bandara_menolak_kode_dan_radius(df, bandara):
         analisis.pesawat_dekat_bandara(df, bandara, "XXX")
     with pytest.raises(ValueError, match="positif"):
         analisis.pesawat_dekat_bandara(df, bandara, "CGK", radius_km=0)
+
+
+def test_bandingkan_maskapai_berdampingan():
+    data = pd.DataFrame({
+        "icao24": ["a", "a", "b", "c", "d"],
+        "maskapai": ["Garuda Indonesia", "Garuda Indonesia", "Garuda Indonesia", "Lion Air", "Lion Air"],
+        "di_darat": [False, False, True, False, False],
+        "alt_kaki": [30000.0, 32000.0, 0.0, 10000.0, 20000.0],
+        "kecepatan_kmh": [800.0, 820.0, 10.0, 500.0, 700.0],
+        "negara_asal": ["Indonesia", "Indonesia", "Indonesia", "Indonesia", "Ireland"],
+    })
+    hasil = analisis.bandingkan_maskapai(data, "Garuda Indonesia", "Lion Air").set_index("metrik")
+    # Pesawat "a" muncul dua kali di jejak tetapi dihitung sekali (posisi terakhir).
+    assert hasil.loc["Pesawat", "Garuda Indonesia"] == "2"
+    assert hasil.loc["Di darat", "Garuda Indonesia"] == "1"
+    assert hasil.loc["Ketinggian median (kaki)", "Garuda Indonesia"] == "32,000"
+    assert hasil.loc["Kecepatan median (km/jam)", "Lion Air"] == "600"
+
+
+def test_bandingkan_maskapai_tidak_ada_di_snapshot(df):
+    hasil = analisis.bandingkan_maskapai(df, "Lion Air", "Maskapai Fiktif").set_index("metrik")
+    assert hasil.loc["Pesawat", "Maskapai Fiktif"] == "0"
+    assert hasil.loc["Registrasi utama", "Maskapai Fiktif"] == "-"
