@@ -391,6 +391,26 @@ if halaman == HALAMAN[2]:
             st.caption("Bandara di luar daftar `data/bandara.csv` tidak dihitung. Changi dan Hang Nadim hanya "
                        "terpaut 30 km, sehingga setiap posisi dihitung untuk bandara terdekatnya saja.")
 
+        st.subheader("Siapa yang sedang di sekitar bandara?")
+        d1, d2 = st.columns([3, 1])
+        label_bandara = dict(zip(bandara["kode"], bandara["kota"] + " · " + bandara["nama"] + " (" + bandara["kode"] + ")"))
+        kode_dipilih = d1.selectbox("Bandara", list(label_bandara), format_func=label_bandara.get)
+        radius_dipilih = d2.number_input("Radius (km)", 5, 300, 50, 5)
+        sekitar = analisis.pesawat_dekat_bandara(terkini_f, bandara, kode_dipilih, radius_dipilih)
+        if sekitar.empty:
+            st.caption("Tidak ada pesawat dalam radius ini pada snapshot terkini.")
+        else:
+            st.dataframe(
+                sekitar[["callsign", "maskapai", "fase", "alt_kaki", "kecepatan_kmh", "jarak_km"]],
+                width="stretch", hide_index=True,
+                column_config={
+                    "callsign": "Callsign", "maskapai": "Maskapai", "fase": "Fase",
+                    "alt_kaki": st.column_config.NumberColumn("Ketinggian (kaki)", format="%.0f"),
+                    "kecepatan_kmh": st.column_config.NumberColumn("Kecepatan (km/jam)", format="%.0f"),
+                    "jarak_km": st.column_config.NumberColumn("Jarak (km)", format="%.1f"),
+                },
+            )
+
     if mode_belajar:
         with st.expander("🎓 Mengapa menghitung pesawat unik, bukan baris?"):
             st.markdown(
