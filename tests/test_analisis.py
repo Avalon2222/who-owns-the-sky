@@ -648,3 +648,15 @@ def test_bandingkan_maskapai_tidak_ada_di_snapshot(df):
     hasil = analisis.bandingkan_maskapai(df, "Lion Air", "Maskapai Fiktif").set_index("metrik")
     assert hasil.loc["Pesawat", "Maskapai Fiktif"] == "0"
     assert hasil.loc["Registrasi utama", "Maskapai Fiktif"] == "-"
+
+
+def test_temuan_cepat_dari_snapshot(df):
+    kalimat = analisis.temuan_cepat(df)
+    # Pesawat tanpa koordinat dibuang saat parsing, jadi tersisa 5 (2 terdaftar di Indonesia).
+    assert kalimat[0] == "40% dari 5 pesawat di langit ini terdaftar di Indonesia."
+    assert kalimat[1].startswith("Maskapai paling ramai: ") and kalimat[1].endswith("dengan 2 pesawat.")
+    assert kalimat[2].startswith("Fase terbanyak: ")
+
+
+def test_temuan_cepat_kosong(df):
+    assert analisis.temuan_cepat(df.iloc[0:0]) == []

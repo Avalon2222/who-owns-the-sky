@@ -428,3 +428,22 @@ def bandingkan_maskapai(df: pd.DataFrame, maskapai_a: str, maskapai_b: str) -> p
             str(negara.index[0]) if len(negara) else "-",
         ]
     return pd.DataFrame(kolom, index=metrik).astype(str).rename_axis("metrik").reset_index()
+
+
+def temuan_cepat(df: pd.DataFrame) -> list[str]:
+    """Kalimat temuan singkat dari snapshot terkini: porsi registrasi Indonesia, maskapai teramai, fase dominan.
+
+    Hitungan memakai pesawat unik (icao24). Data kosong menghasilkan list kosong.
+    """
+    if df.empty:
+        return []
+    ring = ringkasan_kepemilikan(df)
+    kalimat = [f"{ring['persen_indonesia']:.0f}% dari {ring['total']} pesawat di langit ini terdaftar di Indonesia."]
+    if ring["maskapai_teratas"] != "-":
+        per_maskapai = hitung_unik(df[df["maskapai"] == ring["maskapai_teratas"]], "maskapai")
+        kalimat.append(f"Maskapai paling ramai: {ring['maskapai_teratas']} dengan {int(per_maskapai['pesawat'].iloc[0])} pesawat.")
+    if "fase" in df.columns:
+        fase = hitung_unik(df, "fase")
+        if not fase.empty:
+            kalimat.append(f"Fase terbanyak: {str(fase.iloc[0, 0]).lower()} ({fase.iloc[0]['persen']:.0f}% pesawat).")
+    return kalimat
