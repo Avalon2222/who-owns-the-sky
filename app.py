@@ -332,6 +332,9 @@ if halaman == HALAMAN[2]:
     if terkini_f.empty:
         st.warning("Tidak ada pesawat yang lolos filter.")
     else:
+        temuan = analisis.temuan_cepat(terkini_f)
+        if temuan:
+            st.markdown("**Temuan cepat:**\n" + "\n".join(f"- {k}" for k in temuan))
         g1, g2 = st.columns(2)
         per_negara = analisis.hitung_unik(terkini_f, "negara_asal", 12)
         g1.plotly_chart(
