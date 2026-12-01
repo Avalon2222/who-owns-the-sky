@@ -357,3 +357,28 @@ def rekor_terkini(df: pd.DataFrame) -> dict:
         if nilai.notna().any():
             hasil[kunci] = udara.loc[nilai.idxmax()]
     return hasil
+
+
+MATA_ANGIN = ["Utara", "Timur Laut", "Timur", "Tenggara", "Selatan", "Barat Daya", "Barat", "Barat Laut"]
+
+
+def sebaran_arah(df: pd.DataFrame) -> pd.DataFrame:
+    """Jumlah pesawat unik di udara per arah terbang (8 mata angin), untuk grafik kompas.
+
+    Setiap arah mencakup 45° berpusat pada sudutnya (Utara = 337,5°–22,5°). Pesawat di darat dan
+    arah kosong/inf tidak dihitung. Selalu delapan baris berurutan searah jarum jam.
+    """
+    kolom = ["arah", "sudut", "pesawat"]
+    if df.empty or "arah" not in df.columns:
+        return pd.DataFrame({"arah": MATA_ANGIN, "sudut": range(0, 360, 45), "pesawat": 0}, columns=kolom)
+    udara = df[~df["di_darat"].fillna(False).astype(bool)] if "di_darat" in df.columns else df
+    sudut = pd.to_numeric(udara["arah"], errors="coerce").replace([np.inf, -np.inf], np.nan)
+    kerja = udara.assign(_sudut=sudut)[sudut.notna()]
+    # (sudut + 22,5) // 45 memetakan 337,5..360 kembali ke 0 (Utara) lewat modulo 8.
+    kerja = kerja.assign(_idx=(((kerja["_sudut"] % 360) + 22.5) // 45).astype(int) % 8)
+    jumlah = kerja.drop_duplicates("icao24", keep="last").groupby("_idx")["icao24"].nunique()
+    return pd.DataFrame({
+        "arah": MATA_ANGIN,
+        "sudut": list(range(0, 360, 45)),
+        "pesawat": [int(jumlah.get(i, 0)) for i in range(8)],
+    }, columns=kolom)

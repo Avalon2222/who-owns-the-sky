@@ -588,3 +588,23 @@ def test_rekor_terkini_mengabaikan_darat_dan_inf():
     assert rekor["tertinggi"]["callsign"] == "AAA"
     assert rekor["tercepat"]["callsign"] == "AAA"
     assert analisis.rekor_terkini(df.iloc[0:0]) == {"tertinggi": None, "tercepat": None}
+
+
+def test_sebaran_arah_delapan_mata_angin():
+    df = pd.DataFrame({
+        "icao24": ["a", "b", "c", "d", "e", "f"],
+        "arah": [350.0, 10.0, 90.0, 200.0, float("nan"), 45.0],
+        "di_darat": [False, False, False, False, False, True],
+    })
+    hasil = analisis.sebaran_arah(df).set_index("arah")
+    assert len(hasil) == 8
+    assert hasil.loc["Utara", "pesawat"] == 2        # 350° dan 10° sama-sama utara
+    assert hasil.loc["Timur", "pesawat"] == 1
+    assert hasil.loc["Selatan", "pesawat"] == 1      # 200° masih dalam 157,5–202,5
+    assert hasil.loc["Timur Laut", "pesawat"] == 0   # yang 45° sedang di darat
+    assert hasil["pesawat"].sum() == 4
+
+
+def test_sebaran_arah_kosong():
+    hasil = analisis.sebaran_arah(pd.DataFrame(columns=["icao24", "arah", "di_darat"]))
+    assert list(hasil["arah"])[0] == "Utara" and hasil["pesawat"].sum() == 0

@@ -360,6 +360,14 @@ if halaman == HALAMAN[2]:
         fig_alt.update_traces(hovertemplate="%{x} kaki<br>%{y} pesawat<extra></extra>")
         g4.plotly_chart(fig_alt, width="stretch")
 
+        arah = analisis.sebaran_arah(terkini_f)
+        fig_arah = px.bar_polar(arah, r="pesawat", theta="arah", template=TEMPLATE, color_discrete_sequence=[EMAS],
+                                title="Ke mana pesawat menuju? (pesawat di udara per arah)")
+        fig_arah.update_layout(margin=dict(l=10, r=10, t=50, b=10), paper_bgcolor="rgba(0,0,0,0)", height=360,
+                               polar=dict(angularaxis=dict(direction="clockwise", rotation=90)))
+        fig_arah.update_traces(hovertemplate="%{theta}<br>%{r} pesawat<extra></extra>")
+        st.plotly_chart(fig_arah, width="stretch")
+
         rekor = analisis.rekor_terkini(terkini_f)
         r1, r2 = st.columns(2)
         if rekor["tertinggi"] is not None:
