@@ -45,3 +45,32 @@ def cek_kualitas(df: pd.DataFrame) -> pd.DataFrame:
     catat("Waktu kosong", waktu_kosong, waktu_kosong > 0)
 
     return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
+
+
+def laporan_markdown(df: pd.DataFrame, n_teratas: int = 5) -> str:
+    """Laporan Markdown: angka utama, negara registrasi teratas, maskapai teratas, dan fase terbang."""
+    waktu = pd.to_datetime(df["waktu"], errors="coerce", utc=True).max() if len(df) else pd.NaT
+    judul_waktu = f" ({waktu.tz_convert('Asia/Jakarta'):%d %b %Y %H:%M} WIB)" if pd.notna(waktu) else ""
+    baris = [f"# Who Owns the Sky: snapshot langit Indonesia{judul_waktu}", ""]
+    if df.empty:
+        baris.append("_Tidak ada pesawat yang cocok dengan filter._")
+        return "\n".join(baris)
+    r = analisis.ringkasan_kepemilikan(df)
+    baris += [
+        f"- Pesawat terpantau: **{r['total']:,}** dari **{r['jumlah_negara']}** negara registrasi",
+        f"- Registrasi Indonesia: **{r['indonesia']:,}** ({r['persen_indonesia']:.0f}%), asing **{r['asing']:,}**",
+        f"- Negara teratas: **{r['negara_teratas']}**; maskapai teratas: **{r['maskapai_teratas']}**",
+    ]
+    for kalimat in analisis.temuan_cepat(df):
+        baris.append(f"- {kalimat}")
+    negara = analisis.hitung_unik(df, "negara_asal").head(n_teratas)
+    baris += ["", "## Negara registrasi teratas", "", "| Negara | Pesawat |", "|---|---|"]
+    baris += [f"| {b.iloc[0]} | {int(b.iloc[1])} |" for _, b in negara.iterrows()]
+    maskapai = analisis.hitung_unik(df, "maskapai").head(n_teratas)
+    baris += ["", "## Maskapai teratas", "", "| Maskapai | Pesawat |", "|---|---|"]
+    baris += [f"| {b.iloc[0]} | {int(b.iloc[1])} |" for _, b in maskapai.iterrows()]
+    fase = df.groupby("fase")["icao24"].nunique().sort_values(ascending=False, kind="mergesort")
+    baris += ["", "## Fase terbang", "", "| Fase | Pesawat |", "|---|---|"]
+    baris += [f"| {nama} | {int(jumlah)} |" for nama, jumlah in fase.items()]
+    baris += ["", "_Sumber: OpenSky Network (ADS-B); diolah di Who Owns the Sky._"]
+    return "\n".join(baris)

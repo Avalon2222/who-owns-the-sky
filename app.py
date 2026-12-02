@@ -453,6 +453,9 @@ if halaman == HALAMAN[3]:
                        "snapshot_terkini.csv", "text/csv", width="stretch")
     d2.download_button("⬇️ Download seluruh jejak (CSV)", jejak_f.to_csv(index=False).encode("utf-8"),
                        "jejak.csv", "text/csv", width="stretch")
+    st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(terkini_f).encode("utf-8"),
+                       "laporan_langit.md", "text/markdown",
+                       help="Angka utama, negara registrasi, maskapai, dan fase terbang sesuai filter dalam format Markdown.")
     with st.expander("🩺 Cek kualitas data (snapshot sesuai filter)"):
         st.caption("Pemeriksaan otomatis: icao24 ganda, koordinat di luar jangkauan, ketinggian atau kecepatan tidak wajar, "
                    "callsign kosong. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
