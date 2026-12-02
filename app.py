@@ -15,7 +15,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import adsb, analisis, muat_data, opensky, peta
+from src import adsb, analisis, laporan, muat_data, opensky, peta
 from src import maskapai as mk
 
 # ------------------------------------------------------------------ konfigurasi
@@ -453,6 +453,10 @@ if halaman == HALAMAN[3]:
                        "snapshot_terkini.csv", "text/csv", width="stretch")
     d2.download_button("⬇️ Download seluruh jejak (CSV)", jejak_f.to_csv(index=False).encode("utf-8"),
                        "jejak.csv", "text/csv", width="stretch")
+    with st.expander("🩺 Cek kualitas data (snapshot sesuai filter)"):
+        st.caption("Pemeriksaan otomatis: icao24 ganda, koordinat di luar jangkauan, ketinggian atau kecepatan tidak wajar, "
+                   "callsign kosong. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
+        st.dataframe(laporan.cek_kualitas(terkini_f), width="stretch", hide_index=True)
 
     st.subheader("Reference airports")
     st.dataframe(bandara, width="stretch", hide_index=True, height=260)
