@@ -463,6 +463,12 @@ if halaman == HALAMAN[3]:
         st.caption("Pemeriksaan otomatis: icao24 ganda, koordinat di luar jangkauan, ketinggian atau kecepatan tidak wajar, "
                    "callsign kosong. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
         st.dataframe(laporan.cek_kualitas(terkini_f), width="stretch", hide_index=True)
+    with st.expander("📖 Kamus kolom"):
+        st.caption("Tipe data, persentase terisi, dan contoh nilai setiap kolom; berguna sebelum mengolah CSV hasil unduhan.")
+        st.dataframe(
+            laporan.kamus_kolom(terkini_f), width="stretch", hide_index=True,
+            column_config={"terisi_persen": st.column_config.ProgressColumn("Terisi", format="%.0f%%", min_value=0, max_value=100)},
+        )
 
     st.subheader("Reference airports")
     st.dataframe(bandara, width="stretch", hide_index=True, height=260)

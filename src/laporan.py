@@ -89,3 +89,34 @@ def teks_bagikan(df: pd.DataFrame, batas: int = 280) -> str:
     if len(teks) > batas:
         teks = teks[: batas - 1].rstrip() + "…"
     return teks
+
+
+KETERANGAN_KOLOM = {
+    "icao24": "Alamat transponder 24-bit (unik per pesawat)", "callsign": "Callsign penerbangan",
+    "negara_asal": "Negara registrasi pesawat", "maskapai": "Maskapai yang ditebak dari prefiks callsign",
+    "negara_maskapai": "Negara asal maskapai", "fase": "Fase terbang (darat, naik, jelajah, turun)",
+    "alt_kaki": "Ketinggian barometrik (kaki)", "kecepatan_kmh": "Kecepatan terhadap tanah (km/jam)",
+    "arah": "Arah terbang (derajat)", "laju_vertikal": "Laju naik/turun (m/s)",
+    "lat": "Lintang", "lon": "Bujur",
+    "bandara_terdekat": "Bandara referensi terdekat", "jarak_bandara_km": "Jarak ke bandara terdekat (km)",
+    "squawk": "Kode transponder", "waktu": "Waktu posisi (UTC)", "waktu_snapshot": "Waktu snapshot OpenSky (epoch)",
+    "di_darat": "Apakah pesawat berada di darat",
+}
+
+
+def kamus_kolom(df: pd.DataFrame, keterangan: dict[str, str] | None = None) -> pd.DataFrame:
+    """Kamus kolom otomatis: nama, tipe data, persentase terisi, contoh nilai, dan keterangan."""
+    keterangan = KETERANGAN_KOLOM if keterangan is None else keterangan
+    baris = []
+    for kolom in df.columns:
+        seri = df[kolom]
+        terisi = seri.notna() & ~seri.astype(str).str.strip().eq("")
+        contoh = seri[terisi]
+        baris.append({
+            "kolom": kolom,
+            "tipe": str(seri.dtype),
+            "terisi_persen": round(float(terisi.mean() * 100), 1) if len(seri) else 0.0,
+            "contoh": str(contoh.iloc[0]) if len(contoh) else "",
+            "keterangan": keterangan.get(kolom, ""),
+        })
+    return pd.DataFrame(baris, columns=["kolom", "tipe", "terisi_persen", "contoh", "keterangan"])
