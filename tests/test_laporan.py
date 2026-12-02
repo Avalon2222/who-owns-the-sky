@@ -38,3 +38,17 @@ def test_cek_kualitas_menangkap_masalah(df):
 def test_cek_kualitas_kosong(df):
     hasil = laporan.cek_kualitas(df.iloc[0:0])
     assert len(hasil) == 1 and hasil.iloc[0]["status"] == "perhatian"
+
+
+def test_laporan_markdown_lengkap(df):
+    teks = laporan.laporan_markdown(df)
+    assert teks.startswith("# Who Owns the Sky: snapshot langit Indonesia (")
+    assert "Pesawat terpantau: **5** dari **3** negara registrasi" in teks
+    assert "Registrasi Indonesia: **2** (40%), asing **3**" in teks
+    assert "| Singapore | 2 |" in teks and "| Indonesia | 2 |" in teks
+    assert "## Maskapai teratas" in teks and "## Fase terbang" in teks
+
+
+def test_laporan_markdown_kosong(df):
+    teks = laporan.laporan_markdown(df.iloc[0:0])
+    assert teks.startswith("# Who Owns the Sky: snapshot langit Indonesia\n") and "Tidak ada pesawat" in teks
