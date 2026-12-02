@@ -74,3 +74,18 @@ def laporan_markdown(df: pd.DataFrame, n_teratas: int = 5) -> str:
     baris += [f"| {nama} | {int(jumlah)} |" for nama, jumlah in fase.items()]
     baris += ["", "_Sumber: OpenSky Network (ADS-B); diolah di Who Owns the Sky._"]
     return "\n".join(baris)
+
+
+def teks_bagikan(df: pd.DataFrame, batas: int = 280) -> str:
+    """Satu paragraf pendek (maks. `batas` karakter) yang merangkum snapshot saat ini, siap ditempel ke media sosial."""
+    if df.empty:
+        return "Who Owns the Sky: tidak ada pesawat yang cocok dengan filter saat ini."
+    r = analisis.ringkasan_kepemilikan(df)
+    teks = (
+        f"Who Owns the Sky: {r['total']:,} pesawat di langit Indonesia saat ini, {r['persen_indonesia']:.0f}% registrasi "
+        f"Indonesia dan {r['asing']:,} asing dari {r['jumlah_negara']} negara. Negara teratas {r['negara_teratas']}, "
+        f"maskapai teratas {r['maskapai_teratas']}. #ADSB #avgeek"
+    )
+    if len(teks) > batas:
+        teks = teks[: batas - 1].rstrip() + "…"
+    return teks

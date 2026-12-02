@@ -52,3 +52,15 @@ def test_laporan_markdown_lengkap(df):
 def test_laporan_markdown_kosong(df):
     teks = laporan.laporan_markdown(df.iloc[0:0])
     assert teks.startswith("# Who Owns the Sky: snapshot langit Indonesia\n") and "Tidak ada pesawat" in teks
+
+
+def test_teks_bagikan_lengkap_dan_dipotong(df):
+    teks = laporan.teks_bagikan(df)
+    assert teks.startswith("Who Owns the Sky: 5 pesawat di langit Indonesia saat ini, 40% registrasi Indonesia dan 3 asing dari 3 negara.")
+    assert teks.endswith("#ADSB #avgeek") and len(teks) <= 280
+    pendek = laporan.teks_bagikan(df, batas=45)
+    assert len(pendek) == 45 and pendek.endswith("…")
+
+
+def test_teks_bagikan_kosong(df):
+    assert "tidak ada pesawat" in laporan.teks_bagikan(df.iloc[0:0])

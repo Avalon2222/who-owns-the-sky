@@ -456,6 +456,9 @@ if halaman == HALAMAN[3]:
     st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(terkini_f).encode("utf-8"),
                        "laporan_langit.md", "text/markdown",
                        help="Angka utama, negara registrasi, maskapai, dan fase terbang sesuai filter dalam format Markdown.")
+    with st.expander("📣 Teks ringkas untuk dibagikan"):
+        st.caption("Satu paragraf (maks. 280 karakter) yang merangkum snapshot saat ini. Salin dari kotak di bawah.")
+        st.code(laporan.teks_bagikan(terkini_f), language=None)
     with st.expander("🩺 Cek kualitas data (snapshot sesuai filter)"):
         st.caption("Pemeriksaan otomatis: icao24 ganda, koordinat di luar jangkauan, ketinggian atau kecepatan tidak wajar, "
                    "callsign kosong. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
