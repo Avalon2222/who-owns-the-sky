@@ -64,3 +64,16 @@ def test_teks_bagikan_lengkap_dan_dipotong(df):
 
 def test_teks_bagikan_kosong(df):
     assert "tidak ada pesawat" in laporan.teks_bagikan(df.iloc[0:0])
+
+
+def test_kamus_kolom_terisi_contoh_keterangan(df):
+    kamus = laporan.kamus_kolom(df).set_index("kolom")
+    assert kamus.loc["squawk", "terisi_persen"] == 40.0  # 2 dari 5 punya squawk
+    assert kamus.loc["squawk", "contoh"] == "2415"
+    assert kamus.loc["icao24", "keterangan"].startswith("Alamat transponder")
+    assert kamus.loc["callsign", "contoh"] == "LNI890"
+
+
+def test_kamus_kolom_kosong_dan_kustom():
+    kamus = laporan.kamus_kolom(pd.DataFrame(columns=["x"]), {"x": "uji"})
+    assert kamus.iloc[0].to_dict() == {"kolom": "x", "tipe": "object", "terisi_persen": 0.0, "contoh": "", "keterangan": "uji"}
