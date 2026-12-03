@@ -152,6 +152,14 @@ with st.sidebar:
     rentang_alt = st.slider("Altitude (ft)", 0, alt_maks, (0, alt_maks), step=1000)
 
     st.divider()
+    # APA: filter aktif ditulis ke URL. MENGAPA: alamat halaman bisa disalin untuk membagikan tampilan ini;
+    # nilai bawaan tidak ditulis supaya tautan tetap pendek.
+    nilai_url = {"sumber": "live" if sumber_pilihan.startswith("Live") else "sampel", "negara": negara_pilih,
+                 "maskapai": maskapai_pilih, "hanya_udara": sembunyikan_darat}
+    bawaan_url = {"sumber": "live", "negara": [], "maskapai": [], "hanya_udara": False}
+    tautan.terapkan(st.query_params, tautan.buat_params(nilai_url, bawaan_url), list(bawaan_url))
+    st.caption("🔗 Filter tersimpan di alamat halaman. Salin URL untuk membagikan tampilan ini.")
+
     mode_belajar = st.toggle("🎓 Learning mode", value=False, help="Tampilkan penjelasan konsep di setiap bagian.")
     st.caption(
         "Data: [adsb.lol](https://adsb.lol) (cadangan [OpenSky](https://opensky-network.org)) · peta dasar Esri. "
