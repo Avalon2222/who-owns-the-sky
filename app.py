@@ -15,7 +15,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import adsb, analisis, glosarium, laporan, muat_data, opensky, peta
+from src import adsb, analisis, glosarium, laporan, muat_data, opensky, peta, tautan
 from src import maskapai as mk
 
 # ------------------------------------------------------------------ konfigurasi
@@ -104,12 +104,19 @@ def tambah_ke_jejak_sesi(snapshot: pd.DataFrame) -> pd.DataFrame:
 
 # ------------------------------------------------------------------ sidebar
 with st.sidebar:
+    # APA: nilai awal filter bisa datang dari URL, dibaca sekali per sesi. MENGAPA: tautan yang dibagikan
+    # membuka tampilan yang sama, dan URL rusak cukup diabaikan.
+    if "params_awal" not in st.session_state:
+        st.session_state.params_awal = st.query_params.to_dict()
+    params_url = st.session_state.params_awal
+
     st.title("✈️ Who Owns the Sky?")
     st.caption("Setiap pesawat meninggalkan jejak.")
 
     sumber_pilihan = st.radio(
         "Data source",
         ["Live (adsb.lol)", "Offline sample"],
+        index=1 if tautan.baca_pilihan(params_url, "sumber", ["live", "sampel"], "live") == "sampel" else 0,
         help="Live menarik data ADS-B terbaru dari adsb.lol (gratis, tanpa akun), dengan OpenSky sebagai cadangan. "
              "Sampel offline adalah rekaman beberapa snapshot yang disertakan dalam repositori.",
     )
@@ -135,10 +142,12 @@ with st.sidebar:
     st.divider()
     st.subheader("Filter")
     negara_opsi = sorted(terkini["negara_asal"].dropna().unique().tolist())
-    negara_pilih = st.multiselect("Registration country", negara_opsi, default=[])
+    negara_pilih = st.multiselect("Registration country", negara_opsi,
+                                 default=tautan.baca_daftar(params_url, "negara", negara_opsi, []))
     maskapai_opsi = analisis.hitung_unik(terkini, "maskapai")["maskapai"].tolist()
-    maskapai_pilih = st.multiselect("Airline", maskapai_opsi, default=[])
-    sembunyikan_darat = st.checkbox("Hide aircraft on ground", value=False)
+    maskapai_pilih = st.multiselect("Airline", maskapai_opsi,
+                                   default=tautan.baca_daftar(params_url, "maskapai", maskapai_opsi, []))
+    sembunyikan_darat = st.checkbox("Hide aircraft on ground", value=tautan.baca_saklar(params_url, "hanya_udara", False))
     alt_maks = int(max(45000, (terkini["alt_kaki"].max() if terkini["alt_kaki"].notna().any() else 45000)))
     rentang_alt = st.slider("Altitude (ft)", 0, alt_maks, (0, alt_maks), step=1000)
 
