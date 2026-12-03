@@ -15,7 +15,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import adsb, analisis, laporan, muat_data, opensky, peta
+from src import adsb, analisis, glosarium, laporan, muat_data, opensky, peta
 from src import maskapai as mk
 
 # ------------------------------------------------------------------ konfigurasi
@@ -497,6 +497,15 @@ if halaman == HALAMAN[3]:
 
 # ------------------------------------------------------------------ tab cara kerja
 if halaman == HALAMAN[4]:
+    # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
+    with st.expander("📖 Glosarium istilah"):
+        kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: squawk", key="cari_istilah")
+        hasil_istilah = glosarium.cari_istilah(kueri_istilah)
+        if not hasil_istilah:
+            st.caption("Istilah tidak ditemukan. Coba kata lain.")
+        for istilah, arti in hasil_istilah:
+            st.markdown(f"**{istilah}**: {arti}")
+
     st.subheader("Data flow")
     st.graphviz_chart(
         """
