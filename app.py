@@ -15,7 +15,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import adsb, analisis, glosarium, laporan, muat_data, opensky, peta, tautan
+from src import adsb, aksesibel, analisis, glosarium, laporan, muat_data, opensky, peta, tautan
 from src import maskapai as mk
 
 # ------------------------------------------------------------------ konfigurasi
@@ -354,7 +354,7 @@ if halaman == HALAMAN[2]:
             st.markdown("**Temuan cepat:**\n" + "\n".join(f"- {k}" for k in temuan))
         g1, g2 = st.columns(2)
         per_negara = analisis.hitung_unik(terkini_f, "negara_asal", 12)
-        g1.plotly_chart(
+        aksesibel.tampilkan_grafik(g1, "g1", 
             grafik_batang(per_negara, "pesawat", "negara_asal", "Negara registrasi (snapshot terkini)", sorot="Indonesia", hover="persen"),
             width="stretch",
         )
@@ -364,12 +364,12 @@ if halaman == HALAMAN[2]:
         indo_maskapai = {nama for nama, negara in mk.MASKAPAI.values() if negara == "Indonesia"}
         fig_m = grafik_batang(per_maskapai, "pesawat", "maskapai", "Maskapai dari callsign (snapshot terkini)", hover="persen")
         fig_m.update_traces(marker_color=[EMAS if m_ in indo_maskapai else ABU for m_ in per_maskapai["maskapai"]])
-        g2.plotly_chart(fig_m, width="stretch")
+        aksesibel.tampilkan_grafik(g2, "g2", fig_m, width="stretch")
         st.caption("Emas = Indonesia. Pesawat tanpa callsign maskapai (penerbangan umum, militer, kosong) tidak masuk grafik maskapai.")
 
         g3, g4 = st.columns(2)
         per_fase = analisis.hitung_unik(terkini_f, "fase")
-        g3.plotly_chart(grafik_batang(per_fase, "pesawat", "fase", "Fase penerbangan", hover="persen"), width="stretch")
+        aksesibel.tampilkan_grafik(g3, "g3", grafik_batang(per_fase, "pesawat", "fase", "Fase penerbangan", hover="persen"), width="stretch")
 
         alt = terkini_f["alt_kaki"].dropna()
         fig_alt = px.histogram(alt, nbins=18, template=TEMPLATE, title="Sebaran ketinggian (kaki)",
@@ -378,7 +378,7 @@ if halaman == HALAMAN[2]:
                               margin=dict(l=10, r=10, t=50, b=10), paper_bgcolor="rgba(0,0,0,0)",
                               plot_bgcolor="rgba(0,0,0,0)", height=360)
         fig_alt.update_traces(hovertemplate="%{x} kaki<br>%{y} pesawat<extra></extra>")
-        g4.plotly_chart(fig_alt, width="stretch")
+        aksesibel.tampilkan_grafik(g4, "g4", fig_alt, width="stretch")
 
         arah = analisis.sebaran_arah(terkini_f)
         fig_arah = px.bar_polar(arah, r="pesawat", theta="arah", template=TEMPLATE, color_discrete_sequence=[EMAS],
@@ -386,7 +386,7 @@ if halaman == HALAMAN[2]:
         fig_arah.update_layout(margin=dict(l=10, r=10, t=50, b=10), paper_bgcolor="rgba(0,0,0,0)", height=360,
                                polar=dict(angularaxis=dict(direction="clockwise", rotation=90)))
         fig_arah.update_traces(hovertemplate="%{theta}<br>%{r} pesawat<extra></extra>")
-        st.plotly_chart(fig_arah, width="stretch")
+        aksesibel.tampilkan_grafik(st, "g5", fig_arah, width="stretch")
 
         rekor = analisis.rekor_terkini(terkini_f)
         r1, r2 = st.columns(2)
@@ -403,7 +403,7 @@ if halaman == HALAMAN[2]:
             st.write("Tidak ada pesawat rendah di sekitar bandara dalam daftar.")
         else:
             sibuk["label"] = sibuk["kota"] + " (" + sibuk["kode"] + ")"
-            st.plotly_chart(
+            aksesibel.tampilkan_grafik(st, "g6", 
                 grafik_batang(sibuk, "pesawat", "label", "Pesawat unik < 3.500 m dalam 60 km, sepanjang rekaman",
                               sorot=None),
                 width="stretch",
