@@ -15,7 +15,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import adsb, aksesibel, analisis, glosarium, laporan, muat_data, opensky, peta, tautan
+from src import adsb, aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, opensky, peta, tautan
 from src import maskapai as mk
 
 # ------------------------------------------------------------------ konfigurasi
@@ -238,6 +238,15 @@ if mode_belajar:
             Jika adsb.lol tidak dapat dihubungi, aplikasi mencoba OpenSky Network, lalu sampel offline.
             """
         )
+
+# APA: tanggal terakhir tiap dataset + umurnya, ringkasannya tampil di sidebar.
+# MENGAPA: pembaca langsung tahu seberapa baru data yang dilihat, dan pipeline pembaruan
+# yang macet cepat terlihat.
+KESEGARAN = [
+    kesegaran.ringkas_dataset("Posisi pesawat" + ("" if sumber == "live" else " (sampel offline)"), jejak["waktu"],
+                              "langsung" if sumber == "live" else "statis"),
+]
+st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
 
 # Navigasi memakai segmented control, bukan st.tabs: tab tersembunyi berukuran 0 piksel
 # membuat Leaflet (terutama HeatMap) gagal menggambar peta kedua. Hanya satu halaman dirender.
@@ -514,6 +523,12 @@ if halaman == HALAMAN[3]:
 
 # ------------------------------------------------------------------ tab cara kerja
 if halaman == HALAMAN[4]:
+    # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
+    with st.expander("📅 Cakupan & kesegaran data"):
+        st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
+                   "🟢 sesuai jadwal, 🟡 mulai terlambat, 🔴 jauh lewat jadwal, ⚪ arsip yang memang tidak diperbarui.")
+        st.dataframe(kesegaran.tabel_kesegaran(KESEGARAN), hide_index=True, width="stretch")
+
     # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
     with st.expander("📖 Glosarium istilah"):
         kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: squawk", key="cari_istilah")
