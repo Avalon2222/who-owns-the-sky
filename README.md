@@ -41,6 +41,16 @@ Sekaligus, proyek ini menjadi latihan tiga hal: memakai **API publik** dengan ku
 cadangan offline), mengubah **data mentah tanpa nama kolom** menjadi tabel yang bisa dianalisis, dan membuat **peta
 interaktif** dengan ikon yang berputar mengikuti arah terbang.
 
+## 🚀 Mulai dari sini
+
+**Pesawat siapa yang sedang terbang di atas Indonesia saat ini?** Buka aplikasinya, lalu coba tiga langkah ini:
+
+1. **🛩️ Live map**: Lihat posisi pesawat terkini, lalu tekan 🔄 Refresh di sidebar untuk memperbaruinya.
+2. **🔥 Trail heatmap**: Lihat jalur udara terpadat dari jejak penerbangan yang sudah terkumpul.
+3. **👑 Who owns the sky**: Bandingkan maskapai dan negara pemilik pesawat yang sedang terbang.
+
+Langkah yang sama juga tampil di aplikasi, di expander **🚀 Mulai dari sini** di atas pilihan halaman.
+
 ## Fitur
 
 | Tab | Isi |
