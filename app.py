@@ -15,7 +15,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import adsb, aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, opensky, peta, tautan
+from src import adsb, aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, opensky, panduan, peta, tautan
 from src import maskapai as mk
 
 # ------------------------------------------------------------------ konfigurasi
@@ -247,6 +247,16 @@ KESEGARAN = [
                               "langsung" if sumber == "live" else "statis"),
 ]
 st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
+tampil_tips = st.sidebar.toggle("💡 Tips per tab", value=True,
+                                 help="Satu tips singkat di atas setiap tab, berganti setiap hari.")
+
+
+def tampilkan_tip(label: str) -> None:
+    """Satu tips singkat di atas tab, berganti setiap hari (lihat src/panduan.py)."""
+    tip = panduan.tip_hari_ini(label) if tampil_tips else None
+    if tip:
+        st.caption(panduan.teks_tip(tip))
+
 
 # Navigasi memakai segmented control, bukan st.tabs: tab tersembunyi berukuran 0 piksel
 # membuat Leaflet (terutama HeatMap) gagal menggambar peta kedua. Hanya satu halaman dirender.
@@ -254,6 +264,7 @@ HALAMAN = ["🛩️ Live map", "🔥 Trail heatmap", "👑 Who owns the sky", "�
 halaman = st.segmented_control("Halaman", HALAMAN, default=HALAMAN[0], label_visibility="collapsed")
 if halaman is None:
     halaman = HALAMAN[0]
+tampilkan_tip(halaman)
 
 # ------------------------------------------------------------------ tab peta
 if halaman == HALAMAN[0]:

@@ -1,0 +1,47 @@
+"""Smoke test aplikasi: setiap halaman berjalan tanpa error dan menampilkan tips hari ini."""
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+APP = str(Path(__file__).resolve().parents[1] / "app.py")
+
+
+def label_opsi(kontrol) -> list[str]:
+    """Label lengkap opsi navigasi (Streamlit 1.66 memisahkan emoji di depan label menjadi ikon)."""
+    return [f"{o.content_icon} {o.content}" if o.content_icon else o.content for o in kontrol.proto.options]
+
+
+@pytest.fixture(scope="module")
+def per_halaman():
+    """Jalankan app sekali, lalu buka setiap halaman lewat kontrol navigasi."""
+    at = AppTest.from_file(APP, default_timeout=180)
+    at.run()
+    hasil = {}
+    for halaman in label_opsi(at.get("button_group")[0]):
+        at.get("button_group")[0].set_value(halaman).run()
+        hasil[halaman] = {
+            "error": [e.value for e in at.exception],
+            "tips": [c.value for c in at.caption if c.value.startswith("💡")],
+        }
+    return hasil
+
+
+def test_semua_halaman_jalan_tanpa_error(per_halaman):
+    assert len(per_halaman) >= 5
+    for halaman, isi in per_halaman.items():
+        assert not isi["error"], (halaman, isi["error"])
+
+
+def test_setiap_halaman_punya_tips_hari_ini(per_halaman):
+    from src import panduan
+    for halaman, isi in per_halaman.items():
+        assert isi["tips"] == [panduan.teks_tip(panduan.tip_hari_ini(halaman))], halaman
+
+
+def test_tips_bisa_dimatikan():
+    at = AppTest.from_file(APP, default_timeout=180)
+    at.run()
+    next(t for t in at.sidebar.toggle if t.label == "💡 Tips per tab").set_value(False).run()
+    assert not at.exception
+    assert [c.value for c in at.caption if c.value.startswith("💡")] == []
