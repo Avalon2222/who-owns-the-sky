@@ -23,6 +23,7 @@ def per_halaman():
         hasil[halaman] = {
             "error": [e.value for e in at.exception],
             "tips": [c.value for c in at.caption if c.value.startswith("💡")],
+            "semua_tips": [e.markdown[0].value for e in at.expander if e.label == "💡 Semua tips"],
         }
     return hasil
 
@@ -45,3 +46,12 @@ def test_tips_bisa_dimatikan():
     next(t for t in at.sidebar.toggle if t.label == "💡 Tips per tab").set_value(False).run()
     assert not at.exception
     assert [c.value for c in at.caption if c.value.startswith("💡")] == []
+
+
+def test_semua_tips_ada_di_halaman_cara_kerja(per_halaman):
+    from src import panduan
+    berisi = {h: isi["semua_tips"] for h, isi in per_halaman.items() if isi["semua_tips"]}
+    assert len(berisi) == 1
+    (halaman, teks), = berisi.items()
+    assert "How it works" in halaman
+    assert teks == [panduan.tips_markdown(list(per_halaman))]
