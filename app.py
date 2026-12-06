@@ -541,6 +541,9 @@ if halaman == HALAMAN[4]:
         st.dataframe(kesegaran.tabel_kesegaran(KESEGARAN), hide_index=True, width="stretch")
 
     # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
+    with st.expander("💡 Semua tips"):
+        st.caption("Tips yang sama tampil bergiliran di atas setiap tab, satu per hari.")
+        st.markdown(panduan.tips_markdown(HALAMAN))
     with st.expander("📖 Glosarium istilah"):
         kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: squawk", key="cari_istilah")
         hasil_istilah = glosarium.cari_istilah(kueri_istilah)
