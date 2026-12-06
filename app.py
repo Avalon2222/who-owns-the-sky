@@ -15,7 +15,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import adsb, aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, opensky, panduan, peta, tautan
+from src import adsb, aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, mulai_cepat, opensky, panduan, peta, tautan
 from src import maskapai as mk
 
 # ------------------------------------------------------------------ konfigurasi
@@ -261,6 +261,10 @@ def tampilkan_tip(label: str) -> None:
 # Navigasi memakai segmented control, bukan st.tabs: tab tersembunyi berukuran 0 piksel
 # membuat Leaflet (terutama HeatMap) gagal menggambar peta kedua. Hanya satu halaman dirender.
 HALAMAN = ["🛩️ Live map", "🔥 Trail heatmap", "👑 Who owns the sky", "📋 Data & sources", "🧭 How it works"]
+# APA: tiga langkah pertama untuk pengunjung baru (lihat src/mulai_cepat.py). MENGAPA: aplikasi ini punya
+# banyak halaman; pengunjung yang baru datang langsung tahu harus mulai dari mana.
+with st.expander(mulai_cepat.JUDUL, expanded=False):
+    st.markdown(mulai_cepat.teks_mulai(HALAMAN))
 halaman = st.segmented_control("Halaman", HALAMAN, default=HALAMAN[0], label_visibility="collapsed")
 if halaman is None:
     halaman = HALAMAN[0]

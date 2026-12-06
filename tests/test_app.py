@@ -24,6 +24,7 @@ def per_halaman():
             "error": [e.value for e in at.exception],
             "tips": [c.value for c in at.caption if c.value.startswith("💡")],
             "semua_tips": [e.markdown[0].value for e in at.expander if e.label == "💡 Semua tips"],
+            "mulai": [e.markdown[0].value for e in at.expander if e.label == "🚀 Mulai dari sini"],
         }
     return hasil
 
@@ -55,3 +56,11 @@ def test_semua_tips_ada_di_halaman_cara_kerja(per_halaman):
     (halaman, teks), = berisi.items()
     assert "How it works" in halaman
     assert teks == [panduan.tips_markdown(list(per_halaman))]
+
+
+def test_mulai_dari_sini_tampil_di_setiap_halaman(per_halaman):
+    from src import mulai_cepat
+    harapan = mulai_cepat.teks_mulai(list(per_halaman))
+    assert harapan
+    for halaman, isi in per_halaman.items():
+        assert isi["mulai"] == [harapan], halaman
