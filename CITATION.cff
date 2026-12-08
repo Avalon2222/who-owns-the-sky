@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this app, its code, or its numbers, please cite it as below and credit the original data sources listed in references."
+type: software
+title: "Who Owns the Sky?"
+abstract: "Every plane leaves a trail. Peta langsung pesawat di atas Indonesia dari data ADS-B publik (OpenSky), heatmap koridor tersibuk, dan siapa yang menguasai langit saat ini. Python · Streamlit · Folium · Plotly"
+authors:
+  - alias: "Avalon2222"
+repository-code: "https://github.com/Avalon2222/who-owns-the-sky"
+url: "https://who-owns-the-sky.streamlit.app"
+license: MIT
+date-released: "2026-10-31"
+keywords:
+  - "ads-b"
+  - "aviation"
+  - "flight-tracking"
+  - "folium"
+  - "geospatial"
+  - "heatmap"
+  - "indonesia"
+  - "maps"
+references:
+  - type: data
+    title: "adsb.lol REST API v2"
+    authors:
+      - name: "adsb.lol"
+    url: "https://api.adsb.lol/docs"
+  - type: data
+    title: "OpenSky Network REST API (state vectors)"
+    authors:
+      - name: "The OpenSky Network"
+    url: "https://opensky-network.org/"
+  - type: data
+    title: "Wikipedia bahasa Indonesia dan Inggris (koordinat dan daftar lokasi)"
+    authors:
+      - name: "Wikimedia Foundation"
+    url: "https://www.wikipedia.org/"
