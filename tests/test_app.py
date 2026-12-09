@@ -28,6 +28,11 @@ def per_halaman():
             "sitasi": [[c.value for c in e.code] for e in at.expander if e.label == "📚 Cara mengutip"],
             "unduh_bib": [b.label for e in at.expander if e.label == "📚 Cara mengutip"
                           for b in e.download_button],
+            "cuplikan": [{"caption": [c.value for c in e.caption],
+                          "pesan": [m.value for m in list(e.success) + list(e.warning)],
+                          "berkas": [list(d.value["Berkas"]) for d in e.dataframe],
+                          "unduh": [b.label for b in e.download_button]}
+                         for e in at.expander if e.label == "🔄 Apa yang berubah sejak cuplikan terakhir"],
         }
     return hasil
 
@@ -81,3 +86,15 @@ def test_cara_mengutip_ada_di_satu_halaman(per_halaman):
 def test_kutipan_bisa_diunduh_sebagai_bib(per_halaman):
     tombol = [isi["unduh_bib"] for isi in per_halaman.values() if isi["unduh_bib"]]
     assert tombol == [["⬇️ Unduh semua kutipan (.bib)"]]
+
+
+def test_apa_yang_berubah_ada_di_satu_halaman(per_halaman):
+    from src import cuplikan
+    blok = [isi["cuplikan"] for isi in per_halaman.values() if isi["cuplikan"]]
+    assert len(blok) == 1 and len(blok[0]) == 1
+    (isi,) = blok[0]
+    assert isi["caption"][0] == cuplikan.PENGANTAR
+    tersimpan = cuplikan.muat_cuplikan()
+    hasil = cuplikan.bandingkan(tersimpan, cuplikan.buat_cuplikan())
+    assert isi["pesan"] == [cuplikan.teks_ringkasan(hasil, tersimpan["dibuat"])]
+    assert isi["berkas"] == [[p.nama for p in hasil]]

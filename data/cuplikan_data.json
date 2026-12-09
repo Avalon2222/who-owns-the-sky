@@ -1,0 +1,44 @@
+{
+  "dibuat": "2026-12-09T13:18:39+07:00",
+  "berkas": {
+    "bandara.csv": {
+      "nama": "bandara.csv",
+      "ukuran": 2001,
+      "baris": 36,
+      "kolom": [
+        "kode",
+        "nama",
+        "kota",
+        "negara",
+        "lat",
+        "lon"
+      ],
+      "sidik": "576a1fb43f67"
+    },
+    "sample/snapshots.csv": {
+      "nama": "sample/snapshots.csv",
+      "ukuran": 403461,
+      "baris": 3344,
+      "kolom": [
+        "icao24",
+        "callsign",
+        "negara_asal",
+        "waktu_posisi",
+        "waktu_kontak",
+        "lon",
+        "lat",
+        "alt_baro_m",
+        "di_darat",
+        "kecepatan_ms",
+        "arah",
+        "laju_vertikal",
+        "alt_geo_m",
+        "squawk",
+        "spi",
+        "sumber_posisi",
+        "waktu_snapshot"
+      ],
+      "sidik": "b7011f4b0a56"
+    }
+  }
+}
