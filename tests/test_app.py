@@ -12,6 +12,18 @@ def label_opsi(kontrol) -> list[str]:
     return [f"{o.content_icon} {o.content}" if o.content_icon else o.content for o in kontrol.proto.options]
 
 
+def cari_data(at):
+    """Isi kotak 🔍 Cari di semua data (kalau ada di halaman ini) dengan kata contoh, lalu baca hasilnya."""
+    from src import pencarian
+    if not [w for w in at.text_input if w.key == "cari_data"]:
+        return None
+    at.text_input(key="cari_data").set_value(pencarian.CONTOH).run()
+    blok = next(e for e in at.expander if e.label == pencarian.JUDUL)
+    return {"caption": [c.value for c in blok.caption], "pesan": [m.value for m in blok.success],
+            "berkas": [list(d.value["Berkas"]) for d in blok.dataframe], "contoh": len(blok.markdown),
+            "unduh": [b.label for b in blok.download_button]}
+
+
 @pytest.fixture(scope="module")
 def per_halaman():
     """Jalankan app sekali, lalu buka setiap halaman lewat kontrol navigasi."""
@@ -33,6 +45,7 @@ def per_halaman():
                           "berkas": [list(d.value["Berkas"]) for d in e.dataframe],
                           "unduh": [b.label for b in e.download_button]}
                          for e in at.expander if e.label == "🔄 Apa yang berubah sejak cuplikan terakhir"],
+            "cari": cari_data(at),
         }
     return hasil
 
@@ -98,3 +111,16 @@ def test_apa_yang_berubah_ada_di_satu_halaman(per_halaman):
     hasil = cuplikan.bandingkan(tersimpan, cuplikan.buat_cuplikan())
     assert isi["pesan"] == [cuplikan.teks_ringkasan(hasil, tersimpan["dibuat"])]
     assert isi["berkas"] == [[p.nama for p in hasil]]
+
+
+def test_cari_di_semua_data_menemukan_kata_contoh(per_halaman):
+    from src import pencarian
+    hasil_halaman = [isi["cari"] for isi in per_halaman.values() if isi["cari"]]
+    assert len(hasil_halaman) == 1, "kotak pencarian ada di tepat satu halaman"
+    tabel = pencarian.muat_semua()
+    hasil = pencarian.cari(tabel, pencarian.CONTOH)
+    assert hasil
+    assert hasil_halaman[0]["caption"][0] == pencarian.PENGANTAR
+    assert hasil_halaman[0]["pesan"] == [pencarian.teks_ringkasan(hasil, pencarian.CONTOH, len(tabel))]
+    assert hasil_halaman[0]["berkas"] == [[c.berkas for c in hasil]]
+    assert hasil_halaman[0]["contoh"] == len(hasil)
