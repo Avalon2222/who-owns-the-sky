@@ -23,6 +23,17 @@ def cari_data(at):
             "berkas": [list(d.value["Berkas"]) for d in blok.dataframe], "contoh": len(blok.markdown),
             "unduh": [b.label for b in blok.download_button]}
 
+def kamus_data_halaman(at):
+    """Baca isi 📒 Kamus data (kalau ada di halaman ini): caption, daftar berkas, pilihan, kolom, dan tombol unduh."""
+    from src import kamus_data
+    blok = [e for e in at.expander if e.label == kamus_data.JUDUL]
+    if not blok:
+        return None
+    blok = blok[0]
+    return {"caption": [c.value for c in blok.caption], "berkas": list(blok.dataframe[0].value["Berkas"]),
+            "opsi": list(blok.selectbox[0].options), "kolom": list(blok.dataframe[1].value["Kolom"]),
+            "unduh": [b.label for b in blok.download_button]}
+
 
 @pytest.fixture(scope="module")
 def per_halaman():
@@ -46,6 +57,7 @@ def per_halaman():
                           "unduh": [b.label for b in e.download_button]}
                          for e in at.expander if e.label == "🔄 Apa yang berubah sejak cuplikan terakhir"],
             "cari": cari_data(at),
+            "kamus": kamus_data_halaman(at),
         }
     return hasil
 
@@ -124,3 +136,17 @@ def test_cari_di_semua_data_menemukan_kata_contoh(per_halaman):
     assert hasil_halaman[0]["pesan"] == [pencarian.teks_ringkasan(hasil, pencarian.CONTOH, len(tabel))]
     assert hasil_halaman[0]["berkas"] == [[c.berkas for c in hasil]]
     assert hasil_halaman[0]["contoh"] == len(hasil)
+
+
+def test_kamus_data_ada_di_satu_halaman(per_halaman):
+    from src import kamus_data
+    hasil_halaman = [isi["kamus"] for isi in per_halaman.values() if isi["kamus"]]
+    assert len(hasil_halaman) == 1, "kamus data ada di tepat satu halaman"
+    kamus = kamus_data.buat_kamus()
+    assert kamus
+    hasil = hasil_halaman[0]
+    assert hasil["caption"] == [kamus_data.PENGANTAR, kamus_data.teks_ringkasan(kamus)]
+    assert hasil["berkas"] == [b.nama for b in kamus]
+    assert hasil["opsi"] == [b.nama for b in kamus]
+    assert hasil["kolom"] == [k.nama for k in kamus[0].kolom]
+    assert hasil["unduh"] == ["⬇️ Unduh kamus data (.md)"]
