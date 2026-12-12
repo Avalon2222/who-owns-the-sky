@@ -23,6 +23,20 @@ def cari_data(at):
             "berkas": [list(d.value["Berkas"]) for d in blok.dataframe], "contoh": len(blok.markdown),
             "unduh": [b.label for b in blok.download_button]}
 
+def periode_halaman(at):
+    """Baca isi 📆 Bandingkan dua periode (kalau ada di halaman ini): pilihan bawaan, ringkasan, tabel, dan tombol unduh."""
+    from src import dua_periode
+    blok = [e for e in at.expander if e.label == dua_periode.JUDUL]
+    if not blok:
+        return None
+    blok = blok[0]
+    return {"caption": [c.value for c in blok.caption], "berkas": at.selectbox(key="periode_berkas").value,
+            "opsi": list(at.selectbox(key="periode_berkas").options), "kolom": at.selectbox(key="periode_kolom").value,
+            "satuan": at.radio(key="periode_satuan").value,
+            "periode": (at.selectbox(key="periode_a").value, at.selectbox(key="periode_b").value),
+            "metrik": list(blok.dataframe[0].value["Metrik"]), "unduh": [b.label for b in blok.download_button]}
+
+
 def kamus_data_halaman(at):
     """Baca isi 📒 Kamus data (kalau ada di halaman ini): caption, daftar berkas, pilihan, kolom, dan tombol unduh."""
     from src import kamus_data
@@ -58,6 +72,7 @@ def per_halaman():
                          for e in at.expander if e.label == "🔄 Apa yang berubah sejak cuplikan terakhir"],
             "cari": cari_data(at),
             "kamus": kamus_data_halaman(at),
+            "periode": periode_halaman(at),
         }
     return hasil
 
@@ -150,3 +165,22 @@ def test_kamus_data_ada_di_satu_halaman(per_halaman):
     assert hasil["opsi"] == [b.nama for b in kamus]
     assert hasil["kolom"] == [k.nama for k in kamus[0].kolom]
     assert hasil["unduh"] == ["⬇️ Unduh kamus data (.md)"]
+
+
+def test_bandingkan_dua_periode_terakhir_dari_berkas_contoh(per_halaman):
+    from src import dua_periode
+    hasil = [isi["periode"] for isi in per_halaman.values() if isi["periode"]]
+    assert len(hasil) == 1, "pembanding periode ada di tepat satu halaman"
+    hasil = hasil[0]
+    tabel = dua_periode.muat_berkas_waktu()
+    assert hasil["opsi"] == list(tabel) and hasil["berkas"] == dua_periode.BERKAS_CONTOH
+    df = tabel[dua_periode.BERKAS_CONTOH]
+    jenis = dua_periode.kolom_waktu(df)
+    assert hasil["kolom"] == next(iter(jenis))
+    waktu = dua_periode.ke_waktu(df[hasil["kolom"]], jenis[hasil["kolom"]])
+    assert hasil["satuan"] == dua_periode.satuan_bawaan(waktu, jenis[hasil["kolom"]])
+    a, b = dua_periode.periode_bawaan(dua_periode.daftar_periode(waktu, hasil["satuan"]))
+    assert hasil["periode"] == (a.label, b.label)
+    baris = dua_periode.bandingkan(df, hasil["kolom"], a, b)
+    assert hasil["caption"] == [dua_periode.PENGANTAR, dua_periode.teks_ringkasan(baris, a.label, b.label)]
+    assert hasil["metrik"] == [r.metrik for r in baris]
