@@ -49,6 +49,22 @@ def kamus_data_halaman(at):
             "unduh": [b.label for b in blok.download_button]}
 
 
+def klasemen_halaman(at):
+    """Baca isi 🏆 Klasemen (kalau ada di halaman ini): caption, pilihan bawaan, kolom tabel, dan tombol unduh."""
+    from src import klasemen
+    blok = [e for e in at.expander if e.label == klasemen.JUDUL]
+    if not blok:
+        return None
+    blok = blok[0]
+    angka = [w for w in at.selectbox if w.key == "klasemen_angka"]
+    return {"caption": [c.value for c in blok.caption], "berkas": at.selectbox(key="klasemen_berkas").value,
+            "opsi": list(at.selectbox(key="klasemen_berkas").options),
+            "pilihan": (at.selectbox(key="klasemen_kategori").value, at.selectbox(key="klasemen_ukuran").value,
+                        angka[0].value if angka else None),
+            "n": at.radio(key="klasemen_n").value, "arah": at.radio(key="klasemen_arah").value,
+            "kolom": [list(d.value.columns) for d in blok.dataframe], "unduh": [b.label for b in blok.download_button]}
+
+
 @pytest.fixture(scope="module")
 def per_halaman():
     """Jalankan app sekali, lalu buka setiap halaman lewat kontrol navigasi."""
@@ -73,6 +89,7 @@ def per_halaman():
             "cari": cari_data(at),
             "kamus": kamus_data_halaman(at),
             "periode": periode_halaman(at),
+            "klasemen": klasemen_halaman(at),
         }
     return hasil
 
@@ -184,3 +201,19 @@ def test_bandingkan_dua_periode_terakhir_dari_berkas_contoh(per_halaman):
     baris = dua_periode.bandingkan(df, hasil["kolom"], a, b)
     assert hasil["caption"] == [dua_periode.PENGANTAR, dua_periode.teks_ringkasan(baris, a.label, b.label)]
     assert hasil["metrik"] == [r.metrik for r in baris]
+
+
+def test_klasemen_bawaan_dari_berkas_contoh(per_halaman):
+    from src import klasemen
+    hasil = [isi["klasemen"] for isi in per_halaman.values() if isi["klasemen"]]
+    assert len(hasil) == 1, "klasemen ada di tepat satu halaman"
+    hasil = hasil[0]
+    tabel = klasemen.muat_berkas_kategori()
+    assert hasil["opsi"] == list(tabel) and hasil["berkas"] == klasemen.BERKAS_CONTOH
+    df = tabel[klasemen.BERKAS_CONTOH]
+    kategori, ukuran, angka = klasemen.bawaan(df)
+    assert hasil["pilihan"] == (kategori, ukuran, angka)
+    assert (hasil["n"], hasil["arah"]) == (klasemen.N_BAWAAN, klasemen.TERATAS)
+    k = klasemen.susun(df, kategori, ukuran, angka)
+    assert hasil["caption"][:2] == [klasemen.PENGANTAR, klasemen.teks_ringkasan(k)]
+    assert hasil["kolom"] == [list(klasemen.tabel_klasemen(k)[0])]
